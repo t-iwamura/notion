@@ -1,7 +1,7 @@
 import React from "react";
 import { styled } from "styled-components";
-import { Card } from "../card/card.component";
 import type { CardContent } from "../model";
+import { Card } from "./card.component";
 
 interface Props {
   name: string;

@@ -1,7 +1,7 @@
 import React from "react";
 import { styled } from "styled-components";
-import { Column } from "./column/column.component";
-import { loadKanbanContent } from "./kanban.api";
+import { loadKanbanContent } from "./api";
+import { Column } from "./components";
 import type { KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
 
