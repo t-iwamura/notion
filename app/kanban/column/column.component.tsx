@@ -1,5 +1,6 @@
 import React from "react";
 import { styled } from "styled-components";
+import { Card } from "../card/card.component";
 import type { CardContent } from "../model";
 
 interface Props {
@@ -14,7 +15,7 @@ export const Column: React.FC<Props> = (props) => {
     <SContainer>
       <h4>{name}</h4>
       {content.map((card) => (
-        <h5>{card.title}</h5>
+        <Card key={card.id} content={card} />
       ))}
     </SContainer>
   );
