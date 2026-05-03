@@ -1,5 +1,6 @@
 import React from "react";
 import { styled } from "styled-components";
+import { Column } from "./column/column.component";
 import { loadKanbanContent } from "./kanban.api";
 import type { KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
@@ -16,7 +17,7 @@ export const KanbanContainer: React.FC = () => {
   return (
     <SContainer>
       {kanbanContent.columns.map((column) => (
-        <h4 key={column.id}>{column.name}</h4>
+        <Column key={column.id} name={column.name} content={column.content} />
       ))}
     </SContainer>
   );
