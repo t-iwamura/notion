@@ -27,10 +27,15 @@ export const KanbanContainer: React.FC = () => {
 
         const card = source.data.card as CardContent;
         const columnId = destination.data.columnId as number;
+        const destinationCardId = destination.data.cardId as number;
 
-        // Just to ensure we are working with the latest state (that why use the function form)
+        // Also here we ensure we are working with the latest state
         setKanbanContent((kanbanContent) =>
-          moveCard(card, columnId, kanbanContent),
+          moveCard(
+            card,
+            { columnId, cardId: destinationCardId },
+            kanbanContent,
+          ),
         );
       },
     });

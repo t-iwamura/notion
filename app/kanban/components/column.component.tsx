@@ -1,9 +1,8 @@
-import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { styled } from "styled-components";
-import invariant from "tiny-invariant";
 import type { CardContent } from "../model";
 import { Card } from "./card.component";
+import { EmptySpaceDropZone } from "./empty-space-drop-zone.component";
 
 interface Props {
   columnId: number;
@@ -13,31 +12,14 @@ interface Props {
 
 export const Column: React.FC<Props> = (props) => {
   const { columnId, name, content } = props;
-  const ref = useRef(null);
-  const [isDraggedOver, setIsDraggedOver] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    invariant(el);
-
-    return dropTargetForElements({
-      element: el,
-      getData: () => ({ columnId }),
-      onDragEnter: () => setIsDraggedOver(true),
-      onDragLeave: () => setIsDraggedOver(false),
-      onDrop: () => setIsDraggedOver(false),
-    });
-  }, []);
 
   return (
-    <SContainer
-      ref={ref}
-      style={{ backgroundColor: isDraggedOver ? "white" : "aliceblue" }}
-    >
+    <SContainer>
       <h4>{name}</h4>
       {content.map((card) => (
-        <Card key={card.id} content={card} />
+        <Card key={card.id} content={card} columnId={columnId} />
       ))}
+      <EmptySpaceDropZone columnId={columnId} />
     </SContainer>
   );
 };

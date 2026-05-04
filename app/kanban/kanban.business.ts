@@ -28,15 +28,9 @@ const dropCardAfter = (
   destinationCardId: number,
   destinationColumn: Column,
 ): Column => {
-  if (destinationCardId === -1) {
-    return produce(destinationColumn, (draft) => {
-      draft.content.push(origincard);
-    });
-  }
-
-  return produce(destinationColumn, (draft: { content: CardContent[] }) => {
+  return produce(destinationColumn, (draft) => {
     const index = draft.content.findIndex(
-      (card: { id: number }) => card.id === destinationCardId,
+      (card) => card.id === destinationCardId,
     );
     draft.content.splice(index, 0, origincard);
   });
@@ -44,12 +38,12 @@ const dropCardAfter = (
 
 const addCardToColumn = (
   card: CardContent,
-  columnId: number,
+  dropArgs: DropArgs,
   kanbanContent: KanbanContent,
 ): KanbanContent => {
   const newColumns = kanbanContent.columns.map((column) => {
-    if (column.id === columnId) {
-      return dropCardAfter(card, -1, column);
+    if (column.id === dropArgs.columnId) {
+      return dropCardAfter(card, dropArgs.cardId, column);
     }
     return column;
   });
@@ -60,11 +54,13 @@ const addCardToColumn = (
   };
 };
 
+type DropArgs = { columnId: number; cardId: number };
+
 export const moveCard = (
   card: CardContent,
-  destinationColumnId: number,
+  dropArgs: DropArgs,
   kanbanContent: KanbanContent,
 ): KanbanContent => {
   const newKanbanContent = removeCardFromColumn(card, kanbanContent);
-  return addCardToColumn(card, destinationColumnId, newKanbanContent);
+  return addCardToColumn(card, dropArgs, newKanbanContent);
 };
