@@ -1,6 +1,7 @@
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import React, { useEffect, useRef } from "react";
 import { styled } from "styled-components";
+import invariant from "tiny-invariant";
 import type { CardContent } from "../model";
 
 interface Props {
@@ -14,6 +15,11 @@ export const Card: React.FC<Props> = (props) => {
 
   useEffect(() => {
     const el = ref.current;
+
+    // Add this to prevent TypeScript in strict mode from complaining about null
+    // in the call to draggable({ element: el });
+    invariant(el);
+
     return draggable({
       element: el,
     });
