@@ -1,4 +1,5 @@
-import type { CardContent, KanbanContent } from "./model";
+import { produce } from "immer";
+import type { CardContent, Column, KanbanContent } from "./model";
 
 // Just vanilla TypeScript, no React or Pragmatic Drag and Drop here
 // This could be implemented in a more optimal way
@@ -22,6 +23,25 @@ const removeCardFromColumn = (
   };
 };
 
+const dropCardAfter = (
+  origincard: CardContent,
+  destinationCardId: number,
+  destinationColumn: Column,
+): Column => {
+  if (destinationCardId === -1) {
+    return produce(destinationColumn, (draft) => {
+      draft.content.push(origincard);
+    });
+  }
+
+  return produce(destinationColumn, (draft: { content: CardContent[] }) => {
+    const index = draft.content.findIndex(
+      (card: { id: number }) => card.id === destinationCardId,
+    );
+    draft.content.splice(index, 0, origincard);
+  });
+};
+
 const addCardToColumn = (
   card: CardContent,
   columnId: number,
@@ -29,10 +49,7 @@ const addCardToColumn = (
 ): KanbanContent => {
   const newColumns = kanbanContent.columns.map((column) => {
     if (column.id === columnId) {
-      return {
-        ...column,
-        content: [...column.content, card],
-      };
+      return dropCardAfter(card, -1, column);
     }
     return column;
   });
