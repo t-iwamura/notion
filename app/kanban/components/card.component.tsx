@@ -1,5 +1,5 @@
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { styled } from "styled-components";
 import invariant from "tiny-invariant";
 import type { CardContent } from "../model";
@@ -10,6 +10,7 @@ interface Props {
 
 export const Card: React.FC<Props> = (props) => {
   const { content } = props;
+  const [dragging, setDragging] = useState<boolean>(false);
 
   const ref = useRef(null);
 
@@ -22,10 +23,16 @@ export const Card: React.FC<Props> = (props) => {
 
     return draggable({
       element: el,
+      onDragStart: () => setDragging(true),
+      onDrop: () => setDragging(false),
     });
   }, []);
 
-  return <SCard ref={ref}>{content.title}</SCard>;
+  return (
+    <SCard ref={ref} style={{ opacity: dragging ? 0.4 : 1 }}>
+      {content.title}
+    </SCard>
+  );
 };
 
 const SCard = styled.div`
