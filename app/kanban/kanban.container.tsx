@@ -1,8 +1,10 @@
+import { monitorForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import React from "react";
 import { styled } from "styled-components";
 import { loadKanbanContent } from "./api";
 import { Column } from "./components";
-import type { KanbanContent } from "./model";
+import { moveCard } from "./kanban.business";
+import type { CardContent, KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
 
 export const KanbanContainer: React.FC = () => {
@@ -14,10 +16,35 @@ export const KanbanContainer: React.FC = () => {
     loadKanbanContent().then((content) => setKanbanContent(content));
   }, []);
 
+  React.useEffect(() => {
+    return monitorForElements({
+      onDrop({ source, location }) {
+        const destination = location.current.dropTargets[0];
+        if (!destination) {
+          // if dropped outside any target
+          return;
+        }
+
+        const card = source.data.card as CardContent;
+        const columnId = destination.data.columnId as number;
+
+        // Just to ensure we are working with the latest state (that why use the function form)
+        setKanbanContent((kanbanContent) =>
+          moveCard(card, columnId, kanbanContent),
+        );
+      },
+    });
+  }, [kanbanContent]);
+
   return (
     <SContainer>
       {kanbanContent.columns.map((column) => (
-        <Column key={column.id} name={column.name} content={column.content} />
+        <Column
+          key={column.id}
+          name={column.name}
+          content={column.content}
+          columnId={column.id}
+        />
       ))}
     </SContainer>
   );
