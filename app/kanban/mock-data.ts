@@ -5,7 +5,7 @@ export const mockData: KanbanContent = {
   columns: [
     {
       id: 1,
-      name: "Backglog",
+      name: "Backlog",
       content: [
         {
           id: 1,
