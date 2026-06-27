@@ -1,3 +1,4 @@
+import cors from "cors";
 import express from "express";
 import mongoose from "mongoose";
 import TaskRouter from "./routes/task.ts";
@@ -5,6 +6,7 @@ import TaskRouter from "./routes/task.ts";
 const app = express();
 const PORT = 3000;
 
+app.use(cors());
 app.use(express.json());
 app.use("/api/tasks", TaskRouter);
 
