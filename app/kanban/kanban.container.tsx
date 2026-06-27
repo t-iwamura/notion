@@ -1,9 +1,9 @@
 import { monitorForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import React from "react";
 import { styled } from "styled-components";
-import { loadKanbanContent } from "./api";
+import { createTask, loadKanbanContent } from "./api";
 import { Column } from "./components";
-import { moveCard } from "./kanban.business";
+import { appendCard, moveCard } from "./kanban.business";
 import type { CardContent, KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
 
@@ -41,6 +41,15 @@ export const KanbanContainer: React.FC = () => {
     });
   }, [kanbanContent]);
 
+  const handleAddCard = React.useCallback(
+    async (columnId: number, columnName: string, cardName: string) => {
+      await createTask(cardName, columnName);
+      const newCard: CardContent = { id: Date.now(), title: cardName };
+      setKanbanContent((prev) => appendCard(newCard, columnId, prev));
+    },
+    [],
+  );
+
   return (
     <SContainer>
       {kanbanContent.columns.map((column) => (
@@ -49,6 +58,9 @@ export const KanbanContainer: React.FC = () => {
           name={column.name}
           content={column.content}
           columnId={column.id}
+          onAddCard={(cardName) =>
+            handleAddCard(column.id, column.name, cardName)
+          }
         />
       ))}
     </SContainer>

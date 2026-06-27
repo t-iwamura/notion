@@ -54,6 +54,19 @@ const addCardToColumn = (
   };
 };
 
+export const appendCard = (
+  card: CardContent,
+  columnId: number,
+  kanbanContent: KanbanContent,
+): KanbanContent => {
+  return produce(kanbanContent, (draft) => {
+    const column = draft.columns.find((c) => c.id === columnId);
+    if (column) {
+      column.content.push(card);
+    }
+  });
+};
+
 type DropArgs = { columnId: number; cardId: number };
 
 export const moveCard = (
