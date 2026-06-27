@@ -25,7 +25,7 @@ const removeCardFromColumn = (
 
 const dropCardAfter = (
   origincard: CardContent,
-  destinationCardId: number,
+  destinationCardId: string,
   destinationColumn: Column,
 ): Column => {
   return produce(destinationColumn, (draft) => {
@@ -67,7 +67,7 @@ export const appendCard = (
   });
 };
 
-type DropArgs = { columnId: number; cardId: number };
+type DropArgs = { columnId: number; cardId: string };
 
 export const moveCard = (
   card: CardContent,
