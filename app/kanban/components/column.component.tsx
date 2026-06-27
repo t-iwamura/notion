@@ -1,17 +1,66 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { styled } from "styled-components";
 import type { CardContent } from "../model";
 import { Card } from "./card.component";
-import { EmptySpaceDropZone } from "./empty-space-drop-zone.component";
 
 interface Props {
   columnId: number;
   name: string;
   content: CardContent[];
+  onAddCard: (name: string) => void;
 }
 
+const NewCardInput: React.FC<{
+  onSubmit: (name: string) => void;
+  onCancel: () => void;
+}> = ({ onSubmit, onCancel }) => {
+  const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const submitted = useRef(false);
+
+  React.useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && value.trim()) {
+      submitted.current = true;
+      onSubmit(value.trim());
+    } else if (e.key === "Escape") {
+      submitted.current = true;
+      onCancel();
+    }
+  };
+
+  const handleBlur = () => {
+    if (submitted.current) return;
+    if (value.trim()) {
+      onSubmit(value.trim());
+    } else {
+      onCancel();
+    }
+  };
+
+  return (
+    <SInput
+      ref={inputRef}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
+      placeholder="Card name..."
+    />
+  );
+};
+
 export const Column: React.FC<Props> = (props) => {
-  const { columnId, name, content } = props;
+  const { columnId, name, content, onAddCard } = props;
+  const [isAdding, setIsAdding] = useState(false);
+
+  const handleSubmit = (cardName: string) => {
+    onAddCard(cardName);
+    setIsAdding(false);
+  };
 
   return (
     <SContainer>
@@ -19,7 +68,14 @@ export const Column: React.FC<Props> = (props) => {
       {content.map((card) => (
         <Card key={card.id} content={card} columnId={columnId} />
       ))}
-      <EmptySpaceDropZone columnId={columnId} />
+      {isAdding ? (
+        <NewCardInput
+          onSubmit={handleSubmit}
+          onCancel={() => setIsAdding(false)}
+        />
+      ) : (
+        <SAddButton onClick={() => setIsAdding(true)}>+ New card</SAddButton>
+      )}
     </SContainer>
   );
 };
@@ -35,4 +91,31 @@ const SContainer = styled.div`
   border: 1px solid rgb(4, 1, 19); /* TODO: Theme colors, variables, CSS API? */
   background-color: aliceblue;
   color: black;
+`;
+
+const SAddButton = styled.button`
+  width: 210px;
+  padding: 5px 15px;
+  text-align: left;
+  background: none;
+  border: 1px dashed gray;
+  border-radius: 3px;
+  color: gray;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: black;
+  }
+`;
+
+const SInput = styled.input`
+  width: 210px;
+  padding: 5px 15px;
+  border: 1px solid #4a90d9;
+  border-radius: 3px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
 `;

@@ -1,5 +1,5 @@
 export interface CardContent {
-  id: number;
+  id: string;
   title: string;
 }
 

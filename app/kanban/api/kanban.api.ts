@@ -1,5 +1,40 @@
-import { mockData } from "../mock-data";
+import type { KanbanContent } from "../model";
 
-export const loadKanbanContent = async (): Promise<ContenidoKanban> => {
-  return mockData;
+const COLUMNS = [
+  { id: 1, name: "Backlog" },
+  { id: 2, name: "Doing" },
+  { id: 3, name: "Done" },
+];
+
+export const loadKanbanContent = async (): Promise<KanbanContent> => {
+  const response = await fetch("http://localhost:3000/api/tasks");
+  if (!response.ok) {
+    throw new Error("Failed to load tasks");
+  }
+  const tasks: Array<{ _id: string; name: string; status: string }> =
+    await response.json();
+
+  const columns = COLUMNS.map((col) => ({
+    ...col,
+    content: tasks
+      .filter((task) => task.status === col.name)
+      .map((task) => ({ id: task._id, title: task.name })),
+  }));
+
+  return { columns };
+};
+
+export const createTask = async (
+  name: string,
+  status: string,
+): Promise<{ _id: string; name: string; status: string }> => {
+  const response = await fetch("http://localhost:3000/api/tasks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, status }),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to create task");
+  }
+  return response.json();
 };
