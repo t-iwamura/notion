@@ -2,7 +2,6 @@ import React, { useRef, useState } from "react";
 import { styled } from "styled-components";
 import type { CardContent } from "../model";
 import { Card } from "./card.component";
-import { EmptySpaceDropZone } from "./empty-space-drop-zone.component";
 
 interface Props {
   columnId: number;
@@ -69,7 +68,6 @@ export const Column: React.FC<Props> = (props) => {
       {content.map((card) => (
         <Card key={card.id} content={card} columnId={columnId} />
       ))}
-      <EmptySpaceDropZone columnId={columnId} />
       {isAdding ? (
         <NewCardInput
           onSubmit={handleSubmit}
