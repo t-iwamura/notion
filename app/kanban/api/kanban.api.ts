@@ -24,6 +24,21 @@ export const loadKanbanContent = async (): Promise<KanbanContent> => {
   return { columns };
 };
 
+export const updateTaskStatus = async (
+  id: string,
+  status: string,
+): Promise<void> => {
+  const response = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Failed to update task status: ${response.status} ${body}`);
+  }
+};
+
 export const createTask = async (
   name: string,
   status: string,
