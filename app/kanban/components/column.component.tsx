@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { styled } from "styled-components";
 import type { CardContent } from "../model";
 import { Card } from "./card.component";
+import { DropZone } from "./dropzone.component";
 
 interface Props {
   columnId: number;
@@ -65,8 +66,15 @@ export const Column: React.FC<Props> = (props) => {
   return (
     <SContainer>
       <h4>{name}</h4>
-      {content.map((card) => (
-        <Card key={card.id} content={card} columnId={columnId} />
+      <DropZone columnId={columnId} cardId={content[0]?.id ?? null} />
+      {content.map((card, i) => (
+        <React.Fragment key={card.id}>
+          <Card content={card} columnId={columnId} />
+          <DropZone
+            columnId={columnId}
+            cardId={content[i + 1]?.id ?? null}
+          />
+        </React.Fragment>
       ))}
       {isAdding ? (
         <NewCardInput
