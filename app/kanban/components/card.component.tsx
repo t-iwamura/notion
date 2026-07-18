@@ -1,7 +1,4 @@
-import {
-  draggable,
-  dropTargetForElements,
-} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import React, { useEffect, useRef, useState } from "react";
 import { styled } from "styled-components";
 import invariant from "tiny-invariant";
@@ -13,9 +10,8 @@ interface Props {
 }
 
 export const Card: React.FC<Props> = (props) => {
-  const { content, columnId } = props;
+  const { content } = props;
   const [dragging, setDragging] = useState<boolean>(false);
-  const [isDraggedOver, setIsDraggedOver] = useState(false);
 
   const ref = useRef(null);
 
@@ -34,25 +30,11 @@ export const Card: React.FC<Props> = (props) => {
     });
   }, []);
 
-  useEffect(() => {
-    const el = ref.current;
-    invariant(el);
-
-    return dropTargetForElements({
-      element: el,
-      getData: () => ({ columnId, cardId: content.id }),
-      onDragEnter: () => setIsDraggedOver(true),
-      onDragLeave: () => setIsDraggedOver(false),
-      onDrop: () => setIsDraggedOver(false),
-    });
-  }, []);
-
   return (
     <SCard
       ref={ref}
       style={{
         opacity: dragging ? 0.4 : 1,
-        background: isDraggedOver ? "lightblue" : "white",
       }}
     >
       {content.title}

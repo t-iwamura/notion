@@ -25,13 +25,21 @@ const removeCardFromColumn = (
 
 const dropCardAfter = (
   origincard: CardContent,
-  destinationCardId: string,
+  destinationCardId: string | null,
   destinationColumn: Column,
 ): Column => {
   return produce(destinationColumn, (draft) => {
+    if (destinationCardId === null) {
+      draft.content.push(origincard);
+      return;
+    }
     const index = draft.content.findIndex(
       (card) => card.id === destinationCardId,
     );
+    if (index === -1) {
+      draft.content.push(origincard);
+      return;
+    }
     draft.content.splice(index, 0, origincard);
   });
 };
@@ -67,13 +75,14 @@ export const appendCard = (
   });
 };
 
-type DropArgs = { columnId: number; cardId: string };
+type DropArgs = { columnId: number; cardId: string | null };
 
 export const moveCard = (
   card: CardContent,
   dropArgs: DropArgs,
   kanbanContent: KanbanContent,
 ): KanbanContent => {
+  if (dropArgs.cardId === card.id) return kanbanContent;
   const newKanbanContent = removeCardFromColumn(card, kanbanContent);
   return addCardToColumn(card, dropArgs, newKanbanContent);
 };
