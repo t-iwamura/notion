@@ -52,4 +52,18 @@ TaskRouter.patch("/:id", async (req, res) => {
   }
 });
 
+TaskRouter.delete("/:id", async (req, res) => {
+  try {
+    const task = await Task.findByIdAndDelete(req.params.id);
+    if (!task) return res.status(404).json({ message: "Task not found" });
+    res.status(204).end();
+  } catch (err) {
+    if ((err as any).name === "CastError") {
+      return res.status(400).json({ message: "Invalid task id" });
+    }
+    console.error(err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
 export default TaskRouter;

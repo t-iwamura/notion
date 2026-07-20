@@ -4,7 +4,7 @@ import type { CardContent, Column, KanbanContent } from "./model";
 // Just vanilla TypeScript, no React or Pragmatic Drag and Drop here
 // This could be implemented in a more optimal way
 
-const removeCardFromColumn = (
+export const removeCardFromColumn = (
   card: CardContent,
   kanbanContent: KanbanContent,
 ): KanbanContent => {
