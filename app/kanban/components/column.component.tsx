@@ -68,7 +68,7 @@ export const Column: React.FC<Props> = (props) => {
 
   return (
     <SContainer>
-      <h4>{name}</h4>
+      <STitle>{name}</STitle>
       <DropZone columnId={columnId} cardId={content[0]?.id ?? null} />
       {content.map((card, i) => (
         <React.Fragment key={card.id}>
@@ -107,6 +107,12 @@ const SContainer = styled.div`
   border: 1px solid rgb(4, 1, 19); /* TODO: Theme colors, variables, CSS API? */
   background-color: aliceblue;
   color: black;
+`;
+
+const STitle = styled.h4`
+  width: 210px;
+  text-align: left;
+  margin: 0;
 `;
 
 const SAddButton = styled.button`
