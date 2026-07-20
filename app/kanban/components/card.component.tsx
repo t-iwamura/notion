@@ -7,10 +7,11 @@ import type { CardContent } from "../model";
 interface Props {
   columnId: number;
   content: CardContent;
+  onDelete: () => void;
 }
 
 export const Card: React.FC<Props> = (props) => {
-  const { content } = props;
+  const { content, onDelete } = props;
   const [dragging, setDragging] = useState<boolean>(false);
 
   const ref = useRef(null);
@@ -37,15 +38,68 @@ export const Card: React.FC<Props> = (props) => {
         opacity: dragging ? 0.4 : 1,
       }}
     >
-      {content.title}
+      <SCardTitle>{content.title}</SCardTitle>
+      <SDeleteButton
+        type="button"
+        aria-label={`Delete card: ${content.title}`}
+        draggable={false}
+        onPointerDown={(e) => e.stopPropagation()}
+        onDragStart={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+      >
+        ×
+      </SDeleteButton>
     </SCard>
   );
 };
 
+const SDeleteButton = styled.button`
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  line-height: 1;
+  font-size: 14px;
+  color: gray;
+  background: white;
+  border: 1px solid gray;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+
+  &:hover {
+    color: black;
+    border-color: black;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid #4a90d9;
+    outline-offset: 1px;
+  }
+`;
+
+const SCardTitle = styled.span`
+  flex: 1;
+  min-width: 0;
+`;
+
 const SCard = styled.div`
+  position: relative;
   display: flex;
   border: 1px dashed gray; /* TODO: review sizes, colors...*/
   padding: 5px 15px;
   background-color: white;
   width: 210px;
+
+  &:hover ${SDeleteButton},
+  &:focus-within ${SDeleteButton} {
+    opacity: 1;
+  }
 `;

@@ -9,6 +9,7 @@ interface Props {
   name: string;
   content: CardContent[];
   onAddCard: (name: string) => void;
+  onDeleteCard: (cardId: string) => void;
 }
 
 const NewCardInput: React.FC<{
@@ -55,7 +56,7 @@ const NewCardInput: React.FC<{
 };
 
 export const Column: React.FC<Props> = (props) => {
-  const { columnId, name, content, onAddCard } = props;
+  const { columnId, name, content, onAddCard, onDeleteCard } = props;
   const [isAdding, setIsAdding] = useState(false);
 
   const handleSubmit = (cardName: string) => {
@@ -69,7 +70,11 @@ export const Column: React.FC<Props> = (props) => {
       <DropZone columnId={columnId} cardId={content[0]?.id ?? null} />
       {content.map((card, i) => (
         <React.Fragment key={card.id}>
-          <Card content={card} columnId={columnId} />
+          <Card
+            content={card}
+            columnId={columnId}
+            onDelete={() => onDeleteCard(card.id)}
+          />
           <DropZone
             columnId={columnId}
             cardId={content[i + 1]?.id ?? null}
