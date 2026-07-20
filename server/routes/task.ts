@@ -32,15 +32,29 @@ TaskRouter.post("/", async (req, res) => {
 
 TaskRouter.patch("/:id", async (req, res) => {
   try {
-    const { status } = req.body;
-    if (!VALID_STATUSES.includes(status)) {
-      return res.status(400).json({ message: "Invalid status" });
+    const { name, status } = req.body;
+    const update: { name?: string; status?: string } = {};
+
+    if (status !== undefined) {
+      if (!VALID_STATUSES.includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      update.status = status;
     }
-    const task = await Task.findByIdAndUpdate(
-      req.params.id,
-      { status },
-      { new: true, runValidators: true },
-    );
+    if (name !== undefined) {
+      if (typeof name !== "string" || name.trim() === "") {
+        return res.status(400).json({ message: "Invalid name" });
+      }
+      update.name = name.trim();
+    }
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ message: "No fields to update" });
+    }
+
+    const task = await Task.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    });
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (err) {

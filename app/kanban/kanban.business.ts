@@ -75,6 +75,21 @@ export const appendCard = (
   });
 };
 
+export const renameCard = (
+  cardId: string,
+  newTitle: string,
+  kanbanContent: KanbanContent,
+): KanbanContent =>
+  produce(kanbanContent, (draft) => {
+    for (const col of draft.columns) {
+      const card = col.content.find((c) => c.id === cardId);
+      if (card) {
+        card.title = newTitle;
+        return;
+      }
+    }
+  });
+
 type DropArgs = { columnId: number; cardId: string | null };
 
 export const moveCard = (
