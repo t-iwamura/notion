@@ -5,10 +5,16 @@ import {
   createTask,
   deleteTask,
   loadKanbanContent,
+  updateTaskName,
   updateTaskStatus,
 } from "./api";
 import { Column } from "./components";
-import { appendCard, moveCard, removeCardFromColumn } from "./kanban.business";
+import {
+  appendCard,
+  moveCard,
+  removeCardFromColumn,
+  renameCard,
+} from "./kanban.business";
 import type { CardContent, KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
 
@@ -30,25 +36,30 @@ export const KanbanContainer: React.FC = () => {
           return;
         }
 
-        const card = source.data.card as CardContent;
+        const cardId = (source.data.card as CardContent).id;
         const columnId = destination.data.columnId as number;
         const destinationCardId = destination.data.cardId as string | null;
 
-        // Also here we ensure we are working with the latest state
-        setKanbanContent((kanbanContent) =>
-          moveCard(
-            card,
+        // source.data.card は Card mount 時 closure に固定されているため、
+        // 編集後のタイトルを反映するには最新 kanbanContent から id で lookup する
+        setKanbanContent((kanbanContent) => {
+          const latest = kanbanContent.columns
+            .flatMap((c) => c.content)
+            .find((c) => c.id === cardId);
+          if (!latest) return kanbanContent;
+          return moveCard(
+            latest,
             { columnId, cardId: destinationCardId },
             kanbanContent,
-          ),
-        );
+          );
+        });
 
         // column の id→name 対応は列自体が移動しないため closed-over kanbanContent で安全に参照できる
         // （stale closure はあるが影響しない: 列構造は静的）
         // TODO: 高速連続 drop 時にリクエスト順序が逆転する可能性あり（AbortController は今回スコープ外）
         const column = kanbanContent.columns.find((c) => c.id === columnId);
         if (column) {
-          updateTaskStatus(card.id, column.name).catch((err) => {
+          updateTaskStatus(cardId, column.name).catch((err) => {
             // TODO: UI rollback on failure — currently optimistic update only
             console.error("Failed to persist card move:", err);
           });
@@ -73,6 +84,14 @@ export const KanbanContainer: React.FC = () => {
     );
   }, []);
 
+  const handleRenameCard = React.useCallback(
+    async (cardId: string, newTitle: string) => {
+      await updateTaskName(cardId, newTitle);
+      setKanbanContent((prev) => renameCard(cardId, newTitle, prev));
+    },
+    [],
+  );
+
   return (
     <SContainer>
       {kanbanContent.columns.map((column) => (
@@ -85,6 +104,7 @@ export const KanbanContainer: React.FC = () => {
             handleAddCard(column.id, column.name, cardName)
           }
           onDeleteCard={handleDeleteCard}
+          onRenameCard={handleRenameCard}
         />
       ))}
     </SContainer>

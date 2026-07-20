@@ -39,6 +39,21 @@ export const updateTaskStatus = async (
   }
 };
 
+export const updateTaskName = async (
+  id: string,
+  name: string,
+): Promise<void> => {
+  const response = await fetch(`http://localhost:3000/api/tasks/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`Failed to update task name: ${response.status} ${body}`);
+  }
+};
+
 export const createTask = async (
   name: string,
   status: string,
