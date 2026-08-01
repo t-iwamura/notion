@@ -1,9 +1,12 @@
 import type { KanbanContent } from "../model";
 
-const COLUMNS = [
-  { id: 1, name: "Backlog" },
-  { id: 2, name: "Doing" },
-  { id: 3, name: "Done" },
+const TASK_STATUSES = ["Not started", "In progress", "Completed"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+const COLUMNS: ReadonlyArray<{ id: number; name: TaskStatus }> = [
+  { id: 1, name: "Not started" },
+  { id: 2, name: "In progress" },
+  { id: 3, name: "Completed" },
 ];
 
 export const loadKanbanContent = async (): Promise<KanbanContent> => {
@@ -11,7 +14,7 @@ export const loadKanbanContent = async (): Promise<KanbanContent> => {
   if (!response.ok) {
     throw new Error("Failed to load tasks");
   }
-  const tasks: Array<{ _id: string; name: string; status: string }> =
+  const tasks: Array<{ _id: string; name: string; status: TaskStatus }> =
     await response.json();
 
   const columns = COLUMNS.map((col) => ({
@@ -26,7 +29,7 @@ export const loadKanbanContent = async (): Promise<KanbanContent> => {
 
 export const updateTaskStatus = async (
   id: string,
-  status: string,
+  status: TaskStatus,
 ): Promise<void> => {
   const response = await fetch(`http://localhost:3000/api/tasks/${id}`, {
     method: "PATCH",
@@ -56,8 +59,8 @@ export const updateTaskName = async (
 
 export const createTask = async (
   name: string,
-  status: string,
-): Promise<{ _id: string; name: string; status: string }> => {
+  status: TaskStatus,
+): Promise<{ _id: string; name: string; status: TaskStatus }> => {
   const response = await fetch("http://localhost:3000/api/tasks", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
