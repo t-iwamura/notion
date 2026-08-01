@@ -1,3 +1,5 @@
+import type { TaskStatus } from "./api/kanban.api";
+
 export interface CardContent {
   id: string;
   title: string;
@@ -5,7 +7,7 @@ export interface CardContent {
 
 export interface Column {
   id : number;
-  name: string;
+  name: TaskStatus;
   content: CardContent[];
 }
 

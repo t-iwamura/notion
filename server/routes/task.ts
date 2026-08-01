@@ -1,9 +1,7 @@
 import express from "express";
-import Task from "../models/task.ts";
+import Task, { TASK_STATUSES } from "../models/task.ts";
 
 const TaskRouter = express.Router();
-
-const VALID_STATUSES = ["Backlog", "Doing", "Done"];
 
 TaskRouter.get("/", async (_req, res) => {
   try {
@@ -18,7 +16,7 @@ TaskRouter.get("/", async (_req, res) => {
 TaskRouter.post("/", async (req, res) => {
   try {
     const { name, status } = req.body;
-    if (!VALID_STATUSES.includes(status)) {
+    if (!(TASK_STATUSES as readonly string[]).includes(status)) {
       return res.status(400).json({ message: "Invalid status" });
     }
     const task = new Task({ name, status });
@@ -36,7 +34,7 @@ TaskRouter.patch("/:id", async (req, res) => {
     const update: { name?: string; status?: string } = {};
 
     if (status !== undefined) {
-      if (!VALID_STATUSES.includes(status)) {
+      if (!(TASK_STATUSES as readonly string[]).includes(status)) {
         return res.status(400).json({ message: "Invalid status" });
       }
       update.status = status;

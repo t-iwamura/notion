@@ -15,6 +15,7 @@ import {
   removeCardFromColumn,
   renameCard,
 } from "./kanban.business";
+import type { TaskStatus } from "./api/kanban.api";
 import type { CardContent, KanbanContent } from "./model";
 import { createDefaultKanbanContent } from "./model";
 
@@ -69,7 +70,7 @@ export const KanbanContainer: React.FC = () => {
   }, [kanbanContent]);
 
   const handleAddCard = React.useCallback(
-    async (columnId: number, columnName: string, cardName: string) => {
+    async (columnId: number, columnName: TaskStatus, cardName: string) => {
       const created = await createTask(cardName, columnName);
       const newCard: CardContent = { id: created._id, title: cardName };
       setKanbanContent((prev) => appendCard(newCard, columnId, prev));
@@ -115,11 +116,11 @@ const SContainer = styled.div`
   display: flex;
   flex-direction: row;
   flex: 1;
-  column-gap: 5px;
+  column-gap: 16px;
   min-width: 0;
   width: 100%;
   height: 100%;
+  padding: 16px;
   overflow: hidden;
-  border: 1px solid rgb(89, 118, 10);
-  background-color: burlywood;
+  background-color: transparent;
 `;
